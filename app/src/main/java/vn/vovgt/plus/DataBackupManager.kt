@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import android.provider.OpenableColumns
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
@@ -37,7 +36,6 @@ internal data class AppBackupSummary(
     val totalBytes: Long,
     val taskCount: Int,
     val journalCount: Int,
-    val includedOriginalAudio: Boolean
 )
 
 internal data class AppRestoreSummary(
@@ -59,7 +57,6 @@ internal object DataBackupManager {
     private const val DOWNLOAD_CENTER_PREFS = "vov_download_center"
     private const val AUDIO_EXPORT_PREFS = "vov_audio_exports"
     private const val SETTINGS_PREFS = "vov_settings"
-    private const val SCAN_PREFS = "audio_cleaner_persistent_state"
 
     private data class BackupFile(
         val archivePath: String,
@@ -168,37 +165,7 @@ internal object DataBackupManager {
             )
         }
 
-        val scanPrefs = context.getSharedPreferences(SCAN_PREFS, Context.MODE_PRIVATE)
-        val sourceUriText = scanPrefs.getString("source_uri", null).orEmpty()
-        var includedOriginalAudio = sourceUriText.isNotBlank() &&
-            backupFiles.any { it.oldUri == sourceUriText }
 
-        // Audio Cleaner may use an original file selected from another folder.
-        // Include that source in the backup if its persisted SAF permission still works.
-        if (sourceUriText.isNotBlank() && !includedOriginalAudio) {
-            val sourceUri = runCatching { Uri.parse(sourceUriText) }.getOrNull()
-            if (sourceUri != null) {
-                val probe = runCatching { openUri(context, sourceUri) }.getOrNull()
-                if (probe != null) {
-                    val sourceName = scanPrefs.getString("source_name", null)
-                        ?.takeIf { it.isNotBlank() }
-                        ?: queryDisplayName(context, sourceUri)
-                        ?: "audio-source"
-                    backupFiles += BackupFile(
-                        archivePath = "files/" + backupFiles.size.toString().padStart(5, '0') +
-                            "-source-" + safeName(sourceName),
-                        displayName = sourceName,
-                        mimeType = context.contentResolver.getType(sourceUri) ?: mimeForName(sourceName),
-                        relativePath = "Download/VOV Giao Thong+/Audio Sources/",
-                        oldUri = sourceUriText,
-                        sizeBytes = 0L,
-                        open = { openUri(context, sourceUri) }
-                    )
-                    probe.close()
-                    includedOriginalAudio = true
-                }
-            }
-        }
 
         val preferences = JSONObject()
             .put(
@@ -212,10 +179,6 @@ internal object DataBackupManager {
             .put(
                 AUDIO_EXPORT_PREFS,
                 encodePrefs(context.getSharedPreferences(AUDIO_EXPORT_PREFS, Context.MODE_PRIVATE))
-            )
-            .put(
-                SCAN_PREFS,
-                encodePrefs(scanPrefs, setOf("source_uri", "source_name"))
             )
 
         val fileArray = JSONArray()
@@ -268,7 +231,6 @@ internal object DataBackupManager {
             totalBytes = totalBytes,
             taskCount = taskCount,
             journalCount = journalCount,
-            includedOriginalAudio = includedOriginalAudio
         )
     }
 
@@ -346,7 +308,6 @@ internal object DataBackupManager {
             journalCount = countJournal(center)
             restoreAudioExportPrefs(context, snapshot.optJSONObject(AUDIO_EXPORT_PREFS), uriMap)
             restoreSettings(context, snapshot.optJSONObject(SETTINGS_PREFS))
-            restoreScanPreferences(context, snapshot.optJSONObject(SCAN_PREFS), uriMap)
         }
 
         if (uriMap.isEmpty()) warnings += "Không có file nào được ánh xạ sang vị trí mới."
@@ -391,12 +352,7 @@ internal object DataBackupManager {
         else -> null
     }
 
-    private fun queryDisplayName(context: Context, uri: Uri): String? = try {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-    } catch (_: Exception) {
-        null
-    }
+
 
     private fun encodePrefs(
         prefs: android.content.SharedPreferences,
@@ -548,30 +504,7 @@ internal object DataBackupManager {
         editor.apply()
     }
 
-    private fun restoreScanPreferences(
-        context: Context,
-        encoded: JSONObject?,
-        uriMap: Map<String, String>
-    ) {
-        if (encoded == null) return
-        val oldUri = decodePref(encoded.optJSONObject("source_uri") ?: JSONObject()) as? String
-        val newUri = oldUri?.let { uriMap[it] }
-        val sourceName = decodePref(encoded.optJSONObject("source_name") ?: JSONObject()) as? String
-        val editor = context.getSharedPreferences(SCAN_PREFS, Context.MODE_PRIVATE).edit()
-            .remove("work_id")
-            .remove("result_file")
-            .remove("error_message")
-            .remove("progress")
-            .remove("progress_label")
-        if (!newUri.isNullOrBlank()) {
-            editor.putString("source_uri", newUri)
-            if (!sourceName.isNullOrBlank()) editor.putString("source_name", sourceName)
-        } else {
-            editor.remove("source_uri")
-            if (!sourceName.isNullOrBlank()) editor.putString("source_name", sourceName)
-        }
-        editor.apply()
-    }
+
 
     private fun writeRestoredFile(
         context: Context,

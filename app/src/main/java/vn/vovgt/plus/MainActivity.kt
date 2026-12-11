@@ -61,13 +61,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private val Cyan = Color(0xFF57D6C5)
-private val Deep = Color(0xFF101B2D)
-private val Royal = Color(0xFF2868D8)
-private val Pale = Color(0xFFE9F5F2)
-private val Background = Color(0xFFF4F6FA)
-private val TextDark = Color(0xFF172338)
-private val TextMuted = Color(0xFF738096)
+private val Cyan = Color(0xFF72E1D1)
+private val Deep = Color(0xFF102437)
+private val Royal = Color(0xFF167C80)
+private val Pale = Color(0xFFE6F6F2)
+private val Background = Color(0xFFF4F7F8)
+private val TextDark = Color(0xFF172A3A)
+private val TextMuted = Color(0xFF72818F)
 
 class MainActivity : ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -99,16 +99,16 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val label: String, val navLabel: String) {
-    LIVE("Trực tiếp", "Nghe"),
+    LIVE("Radio trực tiếp", "Radio"),
     SCHEDULE("Lịch phát", "Lịch"),
     VOV("VOV", "VOV"),
     DOWNLOADS("Tải xuống", "Tải"),
     JOURNAL("Nhật ký", ""),
     ACCOUNT("Tài khoản", ""),
-    CUTTER("Cắt nhạc", ""),
-    STORAGE("Kho tệp & sao lưu", ""),
-    MORE("Tiện ích", "Thêm")
+    STORAGE("Kho tệp", ""),
+    MORE("Khám phá", "Thêm")
 }
+
 private data class QueuedMedia(val url: String, val title: String)
 
 @Composable
@@ -117,8 +117,8 @@ private fun VovPlusApp(player: MediaController?) {
     val prefs = remember { context.getSharedPreferences("vov_settings", Context.MODE_PRIVATE) }
     var dark by remember { mutableStateOf(prefs.getBoolean("dark", false)) }
     var confirmedSession by remember { mutableStateOf(prefs.getBoolean("session_confirmed", false)) }
-    var selectedTab by remember { mutableStateOf(Tab.SCHEDULE) }
-    var visitedTabs by remember { mutableStateOf(setOf(Tab.SCHEDULE)) }
+    var selectedTab by remember { mutableStateOf(Tab.LIVE) }
+    var visitedTabs by remember { mutableStateOf(setOf(Tab.LIVE)) }
     val selectTab: (Tab) -> Unit = { tab ->
         visitedTabs = visitedTabs + tab
         selectedTab = tab
@@ -158,8 +158,6 @@ private fun VovPlusApp(player: MediaController?) {
             val localMime = if (isLocal) context.contentResolver.getType(parsedUri).orEmpty() else ""
             val mediaBuilder = MediaItem.Builder().setUri(parsedUri).setMediaId(url)
             if (isLocal) {
-                // Let Media3 infer file:// types from their extension; for content:// use
-                // the MIME type returned by the document provider (FLAC/WAV/M4A, etc.).
                 if (localMime.isNotBlank()) mediaBuilder.setMimeType(localMime)
             } else {
                 val remoteMime = when {
@@ -185,41 +183,53 @@ private fun VovPlusApp(player: MediaController?) {
     val colors = if (dark) darkColorScheme(
         primary = Cyan,
         onPrimary = Deep,
-        primaryContainer = Color(0xFF17384A),
-        onPrimaryContainer = Color(0xFFDDF7FC),
+        primaryContainer = Color(0xFF183D43),
+        onPrimaryContainer = Color(0xFFDDF7F2),
         secondary = Cyan,
-        background = Color(0xFF0B1220),
-        surface = Color(0xFF131E2E),
-        surfaceVariant = Color(0xFF1C2A3D),
-        onSurface = Color(0xFFEAF1FC),
-        onSurfaceVariant = Color(0xFFB0BDCC),
-        onBackground = Color(0xFFEAF1FC)
+        background = Color(0xFF0B1420),
+        surface = Color(0xFF121F2D),
+        surfaceVariant = Color(0xFF1B2C3B),
+        onSurface = Color(0xFFEAF4F2),
+        onSurfaceVariant = Color(0xFFA9BAB9),
+        onBackground = Color(0xFFEAF4F2)
     ) else lightColorScheme(
         primary = Royal,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFE4EEFF),
+        primaryContainer = Color(0xFFDDF3EF),
         onPrimaryContainer = Deep,
-        secondary = Cyan,
-        background = Color(0xFFF4F6FA),
+        secondary = Color(0xFFDF9A3C),
+        background = Background,
         surface = Color.White,
-        surfaceVariant = Color(0xFFEBF0F6),
+        surfaceVariant = Color(0xFFEAF0F1),
         onSurface = TextDark,
         onSurfaceVariant = TextMuted,
-        onBackground = TextDark
+        onBackground = TextDark,
+        outlineVariant = Color(0xFFDCE5E6)
     )
 
     val navigationTabs = listOf(Tab.LIVE, Tab.SCHEDULE, Tab.VOV, Tab.DOWNLOADS, Tab.MORE)
-    val isMoreSection = selectedTab == Tab.MORE || selectedTab == Tab.JOURNAL || selectedTab == Tab.ACCOUNT || selectedTab == Tab.CUTTER || selectedTab == Tab.STORAGE
-    val headerSubtitle = when (selectedTab) {
-        Tab.LIVE -> "RADIO TRỰC TIẾP"
-        Tab.SCHEDULE -> "LỊCH PHÁT & NGHE LẠI"
-        Tab.VOV -> "VOV NGHE & XEM LẠI"
-        Tab.DOWNLOADS -> "QUẢN LÝ NỘI DUNG OFFLINE"
-        Tab.JOURNAL -> "LỊCH SỬ TÁC VỤ"
-        Tab.ACCOUNT -> "ĐĂNG NHẬP VOV MEDIA"
-        Tab.CUTTER -> "NHẬN DIỆN & LOẠI BỎ BÀI HÁT"
-        Tab.STORAGE -> "KHO FILE & SAO LƯU DỮ LIỆU"
-        Tab.MORE -> "CÔNG CỤ & TIỆN ÍCH"
+    val isMoreSection = selectedTab == Tab.MORE || selectedTab == Tab.JOURNAL ||
+        selectedTab == Tab.ACCOUNT || selectedTab == Tab.STORAGE
+    val showBack = selectedTab == Tab.JOURNAL || selectedTab == Tab.ACCOUNT || selectedTab == Tab.STORAGE
+    val headerTitle = when (selectedTab) {
+        Tab.LIVE -> "Radio trực tiếp"
+        Tab.SCHEDULE -> "Lịch phát"
+        Tab.VOV -> "VOV nghe & xem lại"
+        Tab.DOWNLOADS -> "Tải xuống"
+        Tab.JOURNAL -> "Nhật ký hoạt động"
+        Tab.ACCOUNT -> "Tài khoản VOV Media"
+        Tab.STORAGE -> "Kho tệp & sao lưu"
+        Tab.MORE -> "Khám phá"
+    }
+    val headerCaption = when (selectedTab) {
+        Tab.LIVE -> "ÂM THANH TRÊN MỌI HÀNH TRÌNH"
+        Tab.SCHEDULE -> "LỊCH PHÁT & CHƯƠNG TRÌNH"
+        Tab.VOV -> "NỘI DUNG CHÍNH THỨC TỪ VOV"
+        Tab.DOWNLOADS -> "NỘI DUNG ĐÃ LƯU OFFLINE"
+        Tab.JOURNAL -> "THEO DÕI HOẠT ĐỘNG"
+        Tab.ACCOUNT -> "QUẢN LÝ PHIÊN TRUY CẬP"
+        Tab.STORAGE -> "FILE, SAO LƯU & KHÔI PHỤC"
+        Tab.MORE -> "TÀI KHOẢN & QUẢN LÝ ỨNG DỤNG"
     }
 
     MaterialTheme(colorScheme = colors) {
@@ -227,111 +237,115 @@ private fun VovPlusApp(player: MediaController?) {
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Brush.linearGradient(listOf(Deep, Color(0xFF173453))))
-                        .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (selectedTab == Tab.JOURNAL || selectedTab == Tab.ACCOUNT || selectedTab == Tab.CUTTER || selectedTab == Tab.STORAGE) {
-                        IconButton(onClick = { selectTab(Tab.MORE) }) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Quay lại tiện ích", tint = Color.White)
-                        }
-                    }
-                    Box(
-                        Modifier
-                            .size(44.dp)
-                            .background(Cyan, RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Radio, contentDescription = null, tint = Deep, modifier = Modifier.size(27.dp))
-                    }
-                    Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "VOV GIAO THÔNG+",
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = .35.sp,
-                            maxLines = 1
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            headerSubtitle,
-                            color = Cyan,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.05.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Surface(color = Color.White.copy(alpha = .09f), shape = CircleShape) {
+                        if (showBack) {
+                            IconButton(
+                                onClick = { selectTab(Tab.MORE) },
+                                modifier = Modifier.size(42.dp)
+                            ) {
+                                Icon(Icons.Default.ArrowBack, contentDescription = "Quay lại", tint = MaterialTheme.colorScheme.onSurface)
+                            }
+                        } else {
+                            Box(
+                                Modifier
+                                    .size(42.dp)
+                                    .background(Deep, RoundedCornerShape(15.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.Radio, contentDescription = null, tint = Cyan, modifier = Modifier.size(25.dp))
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "VOV GIAO THÔNG+",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.35.sp
+                            )
+                            Text(
+                                headerTitle,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                         IconButton(
                             onClick = {
                                 dark = !dark
                                 prefs.edit().putBoolean("dark", dark).apply()
                             },
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier
+                                .size(42.dp)
+                                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                         ) {
                             Icon(
                                 if (dark) Icons.Default.LightMode else Icons.Default.DarkMode,
                                 contentDescription = "Chuyển chế độ sáng tối",
-                                tint = Color.White,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
                     }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
                 }
             },
             bottomBar = {
                 Column {
-                    // Keep the player in Scaffold's reserved bottom area so it never covers tab content.
                     if (player != null) PlayerStrip(player)
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 8.dp
-                    ) {
-                        navigationTabs.forEach { tab ->
-                            val icon = when (tab) {
-                                Tab.LIVE -> Icons.Default.Podcasts
-                                Tab.SCHEDULE -> Icons.Default.EventNote
-                                Tab.VOV -> Icons.Default.Public
-                                Tab.DOWNLOADS -> Icons.Default.Download
-                                Tab.MORE -> Icons.Default.MoreHoriz
-                                else -> Icons.Default.MoreHoriz
+                    Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
+                        Column {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                tonalElevation = 0.dp
+                            ) {
+                                navigationTabs.forEach { tab ->
+                                    val icon = when (tab) {
+                                        Tab.LIVE -> Icons.Default.Podcasts
+                                        Tab.SCHEDULE -> Icons.Default.EventNote
+                                        Tab.VOV -> Icons.Default.Public
+                                        Tab.DOWNLOADS -> Icons.Default.Download
+                                        Tab.MORE -> Icons.Default.GridView
+                                        else -> Icons.Default.MoreHoriz
+                                    }
+                                    val selected = if (tab == Tab.MORE) isMoreSection else selectedTab == tab
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = { selectTab(tab) },
+                                        icon = {
+                                            Icon(icon, contentDescription = tab.label, modifier = Modifier.size(22.dp))
+                                        },
+                                        label = {
+                                            Text(
+                                                tab.navLabel,
+                                                fontSize = 10.sp,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        },
+                                        alwaysShowLabel = true,
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                }
                             }
-                            val selected = if (tab == Tab.MORE) isMoreSection else selectedTab == tab
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { selectTab(tab) },
-                                icon = {
-                                    Icon(
-                                        icon,
-                                        contentDescription = tab.label,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        tab.navLabel,
-                                        fontSize = 10.sp,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                },
-                                alwaysShowLabel = true,
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            )
                         }
                     }
                 }
@@ -388,24 +402,12 @@ private fun VovPlusApp(player: MediaController?) {
                                 Tab.MORE -> MoreScreen(
                                     onJournal = { selectTab(Tab.JOURNAL) },
                                     onAccount = { selectTab(Tab.ACCOUNT) },
-                                    onAudioCleaner = { selectTab(Tab.CUTTER) },
                                     onDataManagement = { selectTab(Tab.STORAGE) }
                                 )
                                 Tab.STORAGE -> DataManagementScreen(
                                     onListen = listen,
                                     report = report,
                                     active = selectedTab == tab
-                                )
-                                Tab.CUTTER -> AudioCleanerScreen(
-                                    onPreview = { uri, title, positionMs ->
-                                        listen(uri.toString(), title)
-                                        scope.launch {
-                                            delay(350)
-                                            player?.seekTo(positionMs)
-                                            player?.play()
-                                        }
-                                    },
-                                    report = report
                                 )
                             }
                         }
@@ -420,108 +422,118 @@ private fun VovPlusApp(player: MediaController?) {
 private fun MoreScreen(
     onJournal: () -> Unit,
     onAccount: () -> Unit,
-    onAudioCleaner: () -> Unit,
     onDataManagement: () -> Unit
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        SectionTitle("Tiện ích", "Các khu vực bổ sung của VOV Giao thông+")
-        GlassCard(modifier = Modifier.clickable(onClick = onAudioCleaner)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(46.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.ContentCut, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Audio Cleaner – Cắt nhạc", fontWeight = FontWeight.Bold)
+        item {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.linearGradient(listOf(Deep, Color(0xFF176B74))),
+                        RoundedCornerShape(26.dp)
+                    )
+                    .padding(22.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Surface(color = Color.White.copy(alpha = .13f), shape = CircleShape) {
+                        Text(
+                            "KHÁM PHÁ VOV+",
+                            color = Color.White,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp,
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp)
+                        )
+                    }
                     Text(
-                        "Tự nhận diện bài hát, giữ lời dẫn, xuất bản MP3 mới",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        "Mọi tiện ích,\nmột điểm chạm.",
+                        color = Color.White,
+                        fontSize = 25.sp,
+                        lineHeight = 30.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "Quản lý tài khoản, dữ liệu và lịch sử sử dụng của bạn.",
+                        color = Color.White.copy(alpha = .78f),
                         fontSize = 12.sp
                     )
                 }
-                Icon(Icons.Default.ChevronRight, contentDescription = "Mở Audio Cleaner", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        GlassCard(modifier = Modifier.clickable(onClick = onDataManagement)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(46.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        item { SectionTitle("Tài khoản", "Truy cập và quản lý dịch vụ VOV Media") }
+        item {
+            GlassCard(modifier = Modifier.clickable(onClick = onAccount)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.PersonOutline, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                    }
+                    Spacer(Modifier.width(13.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Tài khoản VOV Media", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Đăng nhập và quản lý phiên truy cập nội dung", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Kho tệp & Sao lưu", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Quản lý file, xuất backup ZIP và khôi phục khi đổi hoặc reset điện thoại",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
-                Icon(Icons.Default.ChevronRight, contentDescription = "Mở kho tệp và sao lưu", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        GlassCard(modifier = Modifier.clickable(onClick = onJournal)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(46.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        item { SectionTitle("Quản lý dữ liệu", "Kiểm soát nội dung đã lưu trên thiết bị") }
+        item {
+            GlassCard(modifier = Modifier.clickable(onClick = onDataManagement)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.FolderOpen, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                    }
+                    Spacer(Modifier.width(13.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Kho tệp & sao lưu", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Mở, chia sẻ, xóa file; xuất ZIP hoặc khôi phục dữ liệu", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Nhật ký hoạt động", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Theo dõi lịch sử tải xuống và các sự kiện trong ứng dụng",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
-                Icon(Icons.Default.ChevronRight, contentDescription = "Mở nhật ký", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        GlassCard(modifier = Modifier.clickable(onClick = onAccount)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(46.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.PersonOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        item {
+            GlassCard(modifier = Modifier.clickable(onClick = onJournal)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.History, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+                    }
+                    Spacer(Modifier.width(13.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Nhật ký hoạt động", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Theo dõi lịch sử tải xuống và trạng thái tác vụ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    }
+                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Tài khoản VOV Media", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Đăng nhập và quản lý phiên truy cập nội dung",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
-                }
-                Icon(Icons.Default.ChevronRight, contentDescription = "Mở tài khoản", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        GlassCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.TipsAndUpdates, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Mẹo sử dụng", fontWeight = FontWeight.Bold)
-                    Text(
-                        "Dùng thanh điều hướng phía dưới để chuyển nhanh giữa nghe trực tiếp, lịch phát, VOV và tải xuống.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 12.sp
-                    )
+        item {
+            GlassCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.TipsAndUpdates, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(11.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Trải nghiệm nghe liền mạch", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Trình phát mini luôn nằm phía trên thanh điều hướng. Bạn có thể chuyển tab mà không làm gián đoạn âm thanh.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
         }
@@ -699,34 +711,23 @@ private fun VovArchiveBrowserScreen(report: (String) -> Unit, active: Boolean) {
 
 @Composable
 private fun SectionTitle(title: String, subtitle: String? = null) {
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Box(
-            Modifier
-                .padding(top = 2.dp)
-                .width(4.dp)
-                .height(if (subtitle == null) 26.dp else 38.dp)
-                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
+        Text(
+            title,
+            fontSize = 23.sp,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = (-0.55).sp,
+            color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f)) {
+        if (subtitle != null) {
             Text(
-                title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = (-0.35).sp,
-                color = MaterialTheme.colorScheme.onSurface
+                subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp
             )
-            if (subtitle != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    subtitle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp
-                )
-            }
         }
     }
 }
@@ -735,15 +736,15 @@ private fun SectionTitle(title: String, subtitle: String? = null) {
 private fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 1.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f)
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)
         ),
-        content = { Column(Modifier.padding(16.dp), content = content) }
+        content = { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = content) }
     )
 }
 
@@ -770,196 +771,218 @@ private fun ScheduleScreen(
     var date by remember { mutableStateOf(LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))) }
     var pasted by remember { mutableStateOf("") }
     val programs = remember(ch, date) { VovData.programs(context, ch, date) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            SectionTitle("Lịch phát & nghe lại", "Chọn chương trình để nghe thử hoặc lưu offline")
-            Spacer(Modifier.height(14.dp))
-            GlassCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text("CHỌN KHU VỰC", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.height(6.dp))
-                ChannelChips(ch) { ch = it }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = {
-                    DatePickerDialog(context, { _, y, m, d -> date = LocalDate.of(y, m + 1, d) },
-                        date.year, date.monthValue - 1, date.dayOfMonth).show()
-                }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Default.CalendarMonth, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Ngày ${VovData.dateLabel(date)}")
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            GlassCard {
-                Text("Dán link phát lại hoặc link .m3u8", fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = pasted, onValueChange = { pasted = it }, modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("https://…/playlist.m3u8") },
-                    minLines = 1, maxLines = 3, textStyle = MaterialTheme.typography.bodySmall
-                )
-                Spacer(Modifier.height(9.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onListen(pasted.trim(), "Nghe thử link đã dán") }, Modifier.weight(1f)) {
-                        Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp))
-                        Text("Nghe thử")
-                    }
-                    Button(onClick = { onDownload(pasted.trim(), "Phát lại từ link đã dán") }, Modifier.weight(1f)) {
-                        Icon(Icons.Default.Download, null, Modifier.size(18.dp))
-                        Text("Tải xuống")
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                SectionTitle("Lịch phát hôm nay", "Chọn khu vực và ngày để tìm chương trình phát lại")
+                GlassCard {
+                    Text("KHU VỰC PHÁT SÓNG", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(8.dp))
+                    ChannelChips(ch) { ch = it }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Ngày phát", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(VovData.dateLabel(date), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                DatePickerDialog(
+                                    context,
+                                    { _, y, m, d -> date = LocalDate.of(y, m + 1, d) },
+                                    date.year, date.monthValue - 1, date.dayOfMonth
+                                ).show()
+                            },
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Default.CalendarMonth, null, Modifier.size(17.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Đổi ngày")
+                        }
                     }
                 }
+                GlassCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Có đường dẫn phát lại?", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("Dán link M3U8 để nghe thử hoặc thêm vào hàng đợi tải.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                        }
+                        Icon(Icons.Default.Link, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    }
+                    OutlinedTextField(
+                        value = pasted,
+                        onValueChange = { pasted = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("https://…/playlist.m3u8") },
+                        minLines = 1,
+                        maxLines = 2,
+                        textStyle = MaterialTheme.typography.bodySmall,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { onListen(pasted.trim(), "Nghe thử link đã dán") },
+                            modifier = Modifier.weight(1f),
+                            enabled = pasted.isNotBlank(),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Default.PlayArrow, null, Modifier.size(17.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Nghe thử")
+                        }
+                        Button(
+                            onClick = { onDownload(pasted.trim(), "Phát lại từ link đã dán") },
+                            modifier = Modifier.weight(1f),
+                            enabled = pasted.isNotBlank(),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Default.Download, null, Modifier.size(17.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text("Tải xuống")
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f)) {
+                        SectionTitle("Chương trình", "Danh sách theo lịch của khu vực đã chọn")
+                    }
+                    Text("${programs.size} mục", color = MaterialTheme.colorScheme.primary,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
             }
-            Spacer(Modifier.height(14.dp))
-            Text("CHƯƠNG TRÌNH (${programs.size})", fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(2.dp))
         }
+
         if (programs.isEmpty()) {
             item {
                 GlassCard {
-                    Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.height(7.dp))
-                    Text("Chưa có lịch phát lại cho khu vực này", fontWeight = FontWeight.Bold)
-                    Text("Bạn vẫn có thể nghe trực tiếp ở tab Trực tiếp.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 22.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.EventBusy, null, Modifier.size(38.dp), tint = MaterialTheme.colorScheme.primary)
+                        Text("Chưa có lịch phát lại", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Bạn có thể đổi khu vực hoặc ngày, hoặc nghe trực tiếp tại mục Radio.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
             }
         } else {
             items(programs, key = { "${it.start}-${it.title}" }) { program ->
                 val replayAvailable = ch != "MK"
-                val url = remember(ch, date, program) { if (replayAvailable) VovData.link(ch, date, program) else "" }
-                ProgramCard(program = program, isLive = VovData.isOnAir(date, program),
-                    finished = VovData.isFinished(date, program), canReplay = replayAvailable,
+                val url = remember(ch, date, program) {
+                    if (replayAvailable) VovData.link(ch, date, program) else ""
+                }
+                ProgramCard(
+                    program = program,
+                    isLive = VovData.isOnAir(date, program),
+                    finished = VovData.isFinished(date, program),
+                    canReplay = replayAvailable,
                     onCopy = { onCopy(url) },
                     onPlay = { onListen(url, program.title) },
-                    onDownload = { onDownload(url, program.title) })
+                    onDownload = { onDownload(url, program.title) }
+                )
             }
         }
         item {
-            Text("Lịch phát lấy từ HTML bạn cung cấp; đây không phải kiểm tra file trên máy chủ. " +
-                "Chương trình đã phát có thể không còn được VOV Media cung cấp.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                "Lịch phát được hiển thị theo dữ liệu chương trình. Khả năng nghe lại và tải phụ thuộc việc VOV Media còn cung cấp nội dung.",
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
 @Composable
 private fun ProgramCard(
-    program: Program, isLive: Boolean, finished: Boolean, canReplay: Boolean = true,
-    onCopy: () -> Unit, onPlay: () -> Unit, onDownload: () -> Unit
+    program: Program,
+    isLive: Boolean,
+    finished: Boolean,
+    canReplay: Boolean = true,
+    onCopy: () -> Unit,
+    onPlay: () -> Unit,
+    onDownload: () -> Unit
 ) {
+    val statusLabel = when {
+        isLive -> "ĐANG PHÁT"
+        finished -> "ĐÃ PHÁT"
+        else -> "SẮP PHÁT"
+    }
+    val statusColor = when {
+        isLive -> Color(0xFFB83D45)
+        finished -> Color(0xFF16845E)
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val statusBackground = when {
+        isLive -> Color(0xFFFFE8E8)
+        finished -> Color(0xFFE2F5EC)
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(50.dp)
-                    .background(
-                        if (isLive) Color(0xFFFFE8E8) else MaterialTheme.colorScheme.primaryContainer,
-                        RoundedCornerShape(15.dp)
-                    ),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier.width(62.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Icon(
-                    if (isLive) Icons.Default.GraphicEq else Icons.Default.Headphones,
-                    contentDescription = null,
-                    tint = if (isLive) Color(0xFFD83948) else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(23.dp)
-                )
+                Text(program.start, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(program.end, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            Box(
+                Modifier.width(3.dp).height(52.dp)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = .65f), RoundedCornerShape(50))
+            )
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    program.title,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 14.sp
-                )
-                Spacer(Modifier.height(5.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Default.Schedule,
-                        contentDescription = null,
-                        modifier = Modifier.size(13.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        "${program.start} – ${if (program.end == "23:59") "23:59" else program.end}",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp
-                    )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(program.title, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Surface(color = statusBackground, shape = CircleShape) {
+                    Text(statusLabel, color = statusColor, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+                        letterSpacing = .4.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
                 }
             }
-            Spacer(Modifier.width(6.dp))
-            val statusLabel = when {
-                isLive -> "ĐANG PHÁT"
-                finished -> "ĐÃ PHÁT"
-                else -> "SẮP PHÁT"
-            }
-            val statusColor = when {
-                isLive -> Color(0xFFC02632)
-                finished -> Color(0xFF16845E)
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
-            val statusBackground = when {
-                isLive -> Color(0xFFFFE1E3)
-                finished -> Color(0xFFE0F5EB)
-                else -> MaterialTheme.colorScheme.surfaceVariant
-            }
-            Surface(color = statusBackground, shape = RoundedCornerShape(8.dp)) {
-                Text(
-                    statusLabel,
-                    color = statusColor,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                    fontSize = 9.sp,
-                    maxLines = 1
-                )
-            }
         }
-        Spacer(Modifier.height(13.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
-        Spacer(Modifier.height(9.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f))
         Row(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onCopy, enabled = canReplay, modifier = Modifier.size(38.dp)) {
-                Icon(
-                    Icons.Default.ContentCopy,
-                    contentDescription = "Sao chép link",
-                    modifier = Modifier.size(18.dp)
-                )
+                Icon(Icons.Default.ContentCopy, contentDescription = "Sao chép link", modifier = Modifier.size(17.dp))
             }
             OutlinedButton(
                 onClick = onPlay,
                 modifier = Modifier.weight(1f),
                 enabled = finished && canReplay,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(13.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
             ) {
-                Icon(Icons.Default.PlayCircleOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(5.dp))
-                Text("Nghe thử", fontSize = 12.sp, maxLines = 1)
+                Icon(Icons.Default.PlayCircleOutline, null, Modifier.size(17.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Nghe thử", fontSize = 11.sp, maxLines = 1)
             }
             Button(
                 onClick = onDownload,
                 modifier = Modifier.weight(1f),
                 enabled = finished && canReplay,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(13.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
             ) {
-                Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(5.dp))
-                Text(if (canReplay) "Tải xuống" else "Chưa có link", fontSize = 12.sp, maxLines = 1)
+                Icon(Icons.Default.Download, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Tải xuống", fontSize = 11.sp, maxLines = 1)
             }
         }
     }
@@ -967,111 +990,111 @@ private fun ProgramCard(
 
 @Composable
 private fun LiveScreen(onListen: (String, String) -> Unit) {
-    val gradient = Brush.linearGradient(listOf(Color(0xFF0B1B3B), Color(0xFF087EAA), Color(0xFF12B8C9)))
+    val gradient = Brush.linearGradient(
+        listOf(Color(0xFF102437), Color(0xFF155B68), Color(0xFF167C80))
+    )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(gradient, RoundedCornerShape(25.dp))
-                    .padding(20.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Surface(color = Color.White.copy(alpha = .13f), shape = RoundedCornerShape(30.dp)) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(Modifier.size(7.dp).background(Cyan, CircleShape))
-                                Spacer(Modifier.width(7.dp))
-                                Text(
-                                    "RADIO TRỰC TIẾP",
-                                    color = Color.White,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = .8.sp
-                                )
+            Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        "VOV RADIO",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.5.sp
+                    )
+                    Text(
+                        "Luôn đồng hành\ntrên mọi hành trình.",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 27.sp,
+                        lineHeight = 32.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Text(
+                        "Chọn kênh phát thanh phù hợp với khu vực của bạn.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp
+                    )
+                }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(gradient, RoundedCornerShape(27.dp))
+                        .padding(21.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = Color.White.copy(alpha = .14f), shape = CircleShape) {
+                                Row(
+                                    Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(Modifier.size(7.dp).background(Cyan, CircleShape))
+                                    Spacer(Modifier.width(7.dp))
+                                    Text("ON AIR", color = Color.White, fontSize = 10.sp,
+                                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                }
                             }
+                            Spacer(Modifier.weight(1f))
+                            Icon(Icons.Default.GraphicEq, null, tint = Cyan, modifier = Modifier.size(30.dp))
                         }
-                        Spacer(Modifier.height(14.dp))
+                        Text("Âm thanh giao thông\ntrên từng cung đường.", color = Color.White,
+                            fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            "Lắng nghe mọi nẻo đường",
-                            color = Color.White,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            "Phát trực tiếp · Nghe nền khi khóa màn hình",
+                            color = Color.White.copy(alpha = .78f),
+                            fontSize = 11.sp
                         )
-                        Spacer(Modifier.height(5.dp))
-                        Text(
-                            "4 kênh phát thanh · HLS / MP3",
-                            color = Color.White.copy(alpha = .82f),
-                            fontSize = 12.sp
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Box(
-                        Modifier
-                            .size(76.dp)
-                            .background(Color.White.copy(alpha = .12f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Default.GraphicEq,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(42.dp)
-                        )
+                        HorizontalDivider(color = Color.White.copy(alpha = .18f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Podcasts, null, tint = Cyan, modifier = Modifier.size(17.dp))
+                            Spacer(Modifier.width(7.dp))
+                            Text("4 kênh phát thanh", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Spacer(Modifier.weight(1f))
+                            Text("HLS / MP3", color = Color.White.copy(alpha = .7f), fontSize = 10.sp)
+                        }
                     }
                 }
+                SectionTitle("Chọn kênh phát", "Phát trực tiếp theo khu vực")
             }
-            Spacer(Modifier.height(8.dp))
-            SectionTitle("Chọn đài phát thanh", "Phát nền được hỗ trợ khi khóa màn hình")
         }
         items(VovData.channels, key = { it.id }) { channel ->
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier
-                            .size(54.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(17.dp)),
+                        Modifier.size(54.dp).background(
+                            MaterialTheme.colorScheme.primaryContainer,
+                            RoundedCornerShape(18.dp)
+                        ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            Icons.Default.Radio,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(29.dp)
-                        )
+                        Icon(Icons.Default.Radio, null, tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp))
                     }
                     Spacer(Modifier.width(13.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(channel.name, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            channel.subtitle,
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(channel.name, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(channel.subtitle, fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(6.dp).background(Color(0xFF19A879), CircleShape))
-                            Spacer(Modifier.width(5.dp))
-                            Text(
-                                "SẴN SÀNG PHÁT",
-                                fontSize = 9.sp,
-                                color = Color(0xFF16845E),
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = .45.sp
-                            )
+                            Box(Modifier.size(6.dp).background(Color(0xFF18A879), CircleShape))
+                            Spacer(Modifier.width(6.dp))
+                            Text("SẴN SÀNG PHÁT", fontSize = 9.sp,
+                                color = Color(0xFF16845E), fontWeight = FontWeight.Bold,
+                                letterSpacing = .55.sp)
                         }
                     }
                     FilledIconButton(
                         onClick = { onListen(channel.url, channel.subtitle) },
                         modifier = Modifier.size(46.dp)
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = "Nghe ${channel.name}")
+                        Icon(Icons.Default.PlayArrow, contentDescription = "Nghe ${channel.name}",
+                            modifier = Modifier.size(25.dp))
                     }
                 }
             }
@@ -1753,8 +1776,8 @@ private fun PlayerStrip(player: MediaController) {
         onDispose { player.removeListener(listener) }
     }
     if (label.isNotBlank() || error != null) {
-        Surface(color = Deep, shadowElevation = 7.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 9.dp)) {
+        Surface(color = Deep, shape = RoundedCornerShape(20.dp), shadowElevation = 5.dp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(40.dp).background(Cyan, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.GraphicEq, contentDescription = null, tint = Deep)

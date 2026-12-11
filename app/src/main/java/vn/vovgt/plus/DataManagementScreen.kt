@@ -88,15 +88,10 @@ internal fun DataManagementScreen(
                 val summary = withContext(Dispatchers.IO) {
                     DataBackupManager.exportBackup(context, uri)
                 }
-                val sourceNote = if (summary.includedOriginalAudio) {
-                    "Có kèm file âm thanh gốc đã chọn trong Audio Cleaner."
-                } else {
-                    "Không có file gốc Audio Cleaner đủ quyền truy cập để đưa vào backup."
-                }
                 report(
                     "Đã tạo backup: " + summary.fileCount + " mục, " +
                         formatManagedBytes(summary.totalBytes) + "; " +
-                        summary.taskCount + " tác vụ, " + summary.journalCount + " nhật ký. " + sourceNote
+                        summary.taskCount + " tác vụ, " + summary.journalCount + " nhật ký."
                 )
             } catch (error: Exception) {
                 report("Sao lưu thất bại: " + (error.message ?: "Lỗi không xác định"))
@@ -125,7 +120,7 @@ internal fun DataManagementScreen(
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Kho tệp & Sao lưu", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
-                    "Quản lý file tải xuống, file Audio Cleaner và bản sao lưu để chuyển sang điện thoại khác.",
+                    "Quản lý nội dung đã tải, tệp media và bản sao lưu để chuyển sang điện thoại khác.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -201,11 +196,6 @@ internal fun DataManagementScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Text(
-                        "File gốc Audio Cleaner được đưa vào backup nếu ứng dụng còn quyền đọc. Kết quả nhận diện AI cần quét lại sau khi khôi phục.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall
-                    )
                 }
             }
         }
@@ -244,7 +234,7 @@ internal fun DataManagementScreen(
                         )
                         Text("Chưa có file trong kho VOV", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "File tải VOV và file MP3 đã xử lý sẽ xuất hiện ở đây.",
+                            "Các tệp âm thanh và video đã lưu sẽ xuất hiện ở đây.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
