@@ -1566,7 +1566,7 @@ private fun JournalScreen(active: Boolean) {
                 else -> entry.action
             }
             val tint = when (entry.action) {
-                "completed" -> Color(0xFF15B78D)
+                "completed" -> MaterialTheme.colorScheme.primary
                 "failed" -> MaterialTheme.colorScheme.error
                 else -> MaterialTheme.colorScheme.primary
             }
