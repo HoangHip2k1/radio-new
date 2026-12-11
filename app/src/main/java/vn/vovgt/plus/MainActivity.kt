@@ -61,13 +61,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private val Cyan = Color(0xFF72E1D1)
-private val Deep = Color(0xFF102437)
-private val Royal = Color(0xFF167C80)
-private val Pale = Color(0xFFE6F6F2)
-private val Background = Color(0xFFF4F7F8)
-private val TextDark = Color(0xFF172A3A)
-private val TextMuted = Color(0xFF72818F)
+private val SageMist = Color(0xFFB8CBB8)
+private val Forest = Color(0xFF2B4035)
+private val Sage = Color(0xFF718C78)
+private val SagePale = Color(0xFFE4ECE1)
+private val Background = Color(0xFFF5F4ED)
+private val TextDark = Color(0xFF2A372E)
+private val TextMuted = Color(0xFF788176)
 
 class MainActivity : ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -181,30 +181,37 @@ private fun VovPlusApp(player: MediaController?) {
     }
 
     val colors = if (dark) darkColorScheme(
-        primary = Cyan,
-        onPrimary = Deep,
-        primaryContainer = Color(0xFF183D43),
-        onPrimaryContainer = Color(0xFFDDF7F2),
-        secondary = Cyan,
-        background = Color(0xFF0B1420),
-        surface = Color(0xFF121F2D),
-        surfaceVariant = Color(0xFF1B2C3B),
-        onSurface = Color(0xFFEAF4F2),
-        onSurfaceVariant = Color(0xFFA9BAB9),
-        onBackground = Color(0xFFEAF4F2)
+        primary = SageMist,
+        onPrimary = Forest,
+        primaryContainer = Color(0xFF344B3D),
+        onPrimaryContainer = Color(0xFFE6EFE3),
+        secondary = Color(0xFFD8BA94),
+        background = Color(0xFF171F1A),
+        surface = Color(0xFF202A23),
+        surfaceVariant = Color(0xFF2C382F),
+        onSurface = Color(0xFFECEFE7),
+        onSurfaceVariant = Color(0xFFB4BDB2),
+        onBackground = Color(0xFFECEFE7),
+        outlineVariant = Color(0xFF3A483D),
+        error = Color(0xFFE0A19A),
+        errorContainer = Color(0xFF513632),
+        onErrorContainer = Color(0xFFFFE4DF)
     ) else lightColorScheme(
-        primary = Royal,
+        primary = Sage,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFDDF3EF),
-        onPrimaryContainer = Deep,
-        secondary = Color(0xFFDF9A3C),
+        primaryContainer = Color(0xFFE3EBE0),
+        onPrimaryContainer = Forest,
+        secondary = Color(0xFFA57D56),
         background = Background,
-        surface = Color.White,
-        surfaceVariant = Color(0xFFEAF0F1),
+        surface = Color(0xFFFFFEFA),
+        surfaceVariant = Color(0xFFEBEEE7),
         onSurface = TextDark,
         onSurfaceVariant = TextMuted,
         onBackground = TextDark,
-        outlineVariant = Color(0xFFDCE5E6)
+        outlineVariant = Color(0xFFE0E4DA),
+        error = Color(0xFFB56E67),
+        errorContainer = Color(0xFFF6E5E2),
+        onErrorContainer = Color(0xFF653A35)
     )
 
     val navigationTabs = listOf(Tab.LIVE, Tab.SCHEDULE, Tab.VOV, Tab.DOWNLOADS, Tab.MORE)
@@ -256,10 +263,10 @@ private fun VovPlusApp(player: MediaController?) {
                             Box(
                                 Modifier
                                     .size(42.dp)
-                                    .background(Deep, RoundedCornerShape(15.dp)),
+                                    .background(Forest, RoundedCornerShape(15.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.Radio, contentDescription = null, tint = Cyan, modifier = Modifier.size(25.dp))
+                                Icon(Icons.Default.Radio, contentDescription = null, tint = SageMist, modifier = Modifier.size(25.dp))
                             }
                         }
                         Spacer(Modifier.width(12.dp))
@@ -291,7 +298,7 @@ private fun VovPlusApp(player: MediaController?) {
                         ) {
                             Icon(
                                 if (dark) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                contentDescription = "Chuyển chế độ sáng tối",
+                                contentDescription = "Đổi giao diện sáng hoặc tối",
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(19.dp)
                             )
@@ -434,7 +441,7 @@ private fun MoreScreen(
                 Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.linearGradient(listOf(Deep, Color(0xFF176B74))),
+                        Brush.linearGradient(listOf(Forest, Color(0xFF5B7964))),
                         RoundedCornerShape(26.dp)
                     )
                     .padding(22.dp)
@@ -597,19 +604,19 @@ private fun VovArchiveBrowserScreen(report: (String) -> Unit, active: Boolean) {
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
-            Modifier.fillMaxWidth().background(Deep).padding(horizontal = 16.dp, vertical = 14.dp)
+            Modifier.fillMaxWidth().background(Forest).padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(42.dp).background(Cyan, RoundedCornerShape(13.dp)),
+                    Modifier.size(42.dp).background(SageMist, RoundedCornerShape(13.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Podcasts, contentDescription = null, tint = Deep)
+                    Icon(Icons.Default.Podcasts, contentDescription = null, tint = Forest)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("VOV NGHE & XEM LẠI", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Nguồn nội dung chính thức • Không cần đăng nhập", color = Color(0xFFB8D9E8), fontSize = 11.sp)
+                    Text("Nguồn nội dung chính thức • Không cần đăng nhập", color = SageMist, fontSize = 11.sp)
                 }
                 IconButton(onClick = {
                     detected = ""; mediaKind = ""; progress = ""; webError = ""
@@ -629,11 +636,11 @@ private fun VovArchiveBrowserScreen(report: (String) -> Unit, active: Boolean) {
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.VideoLibrary, contentDescription = null, tint = Royal)
+                        Icon(Icons.Default.VideoLibrary, contentDescription = null, tint = Sage)
                         Spacer(Modifier.width(8.dp))
                         Text("Đã tìm thấy nội dung có thể tải", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Surface(color = Pale, shape = RoundedCornerShape(8.dp)) {
-                            Text(mediaKind, color = Deep, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                        Surface(color = SagePale, shape = RoundedCornerShape(8.dp)) {
+                            Text(mediaKind, color = Forest, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
                         }
                     }
                     Text(pageTitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
@@ -676,7 +683,7 @@ private fun VovArchiveBrowserScreen(report: (String) -> Unit, active: Boolean) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)
             ) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, contentDescription = null, tint = Royal)
+                    Icon(Icons.Default.Info, contentDescription = null, tint = Sage)
                     Spacer(Modifier.width(9.dp))
                     Text(
                         "Mở một chương trình và nhấn phát. Khi tìm thấy MP4 hoặc playlist M3U8 công khai, nút tải sẽ xuất hiện. Tải tiếp tục khi bạn chuyển tab.",
@@ -717,9 +724,9 @@ private fun SectionTitle(title: String, subtitle: String? = null) {
     ) {
         Text(
             title,
-            fontSize = 23.sp,
-            fontWeight = FontWeight.ExtraBold,
-            letterSpacing = (-0.55).sp,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.35).sp,
             color = MaterialTheme.colorScheme.onSurface
         )
         if (subtitle != null) {
@@ -736,15 +743,15 @@ private fun SectionTitle(title: String, subtitle: String? = null) {
 private fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
-        shadowElevation = 1.dp,
+        shadowElevation = 0.5.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = .72f)
         ),
-        content = { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = content) }
+        content = { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp), content = content) }
     )
 }
 
@@ -919,13 +926,13 @@ private fun ProgramCard(
         else -> "SẮP PHÁT"
     }
     val statusColor = when {
-        isLive -> Color(0xFFB83D45)
-        finished -> Color(0xFF16845E)
+        isLive -> MaterialTheme.colorScheme.onErrorContainer
+        finished -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val statusBackground = when {
-        isLive -> Color(0xFFFFE8E8)
-        finished -> Color(0xFFE2F5EC)
+        isLive -> MaterialTheme.colorScheme.errorContainer
+        finished -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
 
@@ -991,7 +998,7 @@ private fun ProgramCard(
 @Composable
 private fun LiveScreen(onListen: (String, String) -> Unit) {
     val gradient = Brush.linearGradient(
-        listOf(Color(0xFF102437), Color(0xFF155B68), Color(0xFF167C80))
+        listOf(Color(0xFF2B4035), Color(0xFF405D49), Color(0xFF56735D))
     )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -1034,14 +1041,14 @@ private fun LiveScreen(onListen: (String, String) -> Unit) {
                                     Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Box(Modifier.size(7.dp).background(Cyan, CircleShape))
+                                    Box(Modifier.size(7.dp).background(SageMist, CircleShape))
                                     Spacer(Modifier.width(7.dp))
                                     Text("ON AIR", color = Color.White, fontSize = 10.sp,
                                         fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                                 }
                             }
                             Spacer(Modifier.weight(1f))
-                            Icon(Icons.Default.GraphicEq, null, tint = Cyan, modifier = Modifier.size(30.dp))
+                            Icon(Icons.Default.GraphicEq, null, tint = SageMist, modifier = Modifier.size(30.dp))
                         }
                         Text("Âm thanh giao thông\ntrên từng cung đường.", color = Color.White,
                             fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
@@ -1052,7 +1059,7 @@ private fun LiveScreen(onListen: (String, String) -> Unit) {
                         )
                         HorizontalDivider(color = Color.White.copy(alpha = .18f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Podcasts, null, tint = Cyan, modifier = Modifier.size(17.dp))
+                            Icon(Icons.Default.Podcasts, null, tint = SageMist, modifier = Modifier.size(17.dp))
                             Spacer(Modifier.width(7.dp))
                             Text("4 kênh phát thanh", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                             Spacer(Modifier.weight(1f))
@@ -1082,10 +1089,10 @@ private fun LiveScreen(onListen: (String, String) -> Unit) {
                         Text(channel.subtitle, fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(6.dp).background(Color(0xFF18A879), CircleShape))
+                            Box(Modifier.size(6.dp).background(Color(0xFF6E9477), CircleShape))
                             Spacer(Modifier.width(6.dp))
                             Text("SẴN SÀNG PHÁT", fontSize = 9.sp,
-                                color = Color(0xFF16845E), fontWeight = FontWeight.Bold,
+                                color = Color(0xFF66846B), fontWeight = FontWeight.Bold,
                                 letterSpacing = .55.sp)
                         }
                     }
@@ -1191,7 +1198,7 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Storage, null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
-                        Text("Storage Manager", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text("Dung lượng lưu trữ", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         Text("${storage.publicFileCount} file", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1221,7 +1228,7 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
         item {
             val waiting = publicTasks.count { it.status == "queued" }
             val active = publicTasks.count { it.status == "running" || it.status == "paused" }
-            SectionTitle("Download Queue", "${active} đang xử lý · ${waiting} đang chờ")
+            SectionTitle("Hàng đợi tải", "${active} đang xử lý · ${waiting} đang chờ")
         }
 
         if (publicTasks.isEmpty()) {
@@ -1268,7 +1275,7 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
                         },
                         null,
                         tint = when (task.status) {
-                            "completed" -> Color(0xFF15B78D)
+                            "completed" -> MaterialTheme.colorScheme.primary
                             "failed" -> MaterialTheme.colorScheme.error
                             else -> MaterialTheme.colorScheme.primary
                         }
@@ -1374,7 +1381,7 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (completed) Icons.Default.CheckCircle else Icons.Default.Download,
-                        null, tint = if (completed) Color(0xFF15B78D) else MaterialTheme.colorScheme.primary)
+                        null, tint = if (completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f)) {
                         Text(OfflineStore.title(d), fontWeight = FontWeight.Bold, maxLines = 2)
@@ -1776,34 +1783,40 @@ private fun PlayerStrip(player: MediaController) {
         onDispose { player.removeListener(listener) }
     }
     if (label.isNotBlank() || error != null) {
-        Surface(color = Deep, shape = RoundedCornerShape(20.dp), shadowElevation = 5.dp, modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)) {
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = RoundedCornerShape(20.dp),
+            shadowElevation = 1.dp,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f)),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+        ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(40.dp).background(Cyan, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.GraphicEq, contentDescription = null, tint = Deep)
+                    Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.GraphicEq, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(if (error == null) label else "Lỗi phát âm thanh", color = Color.White,
+                        Text(if (error == null) label else "Lỗi phát âm thanh", color = MaterialTheme.colorScheme.onPrimaryContainer,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Text(error ?: if (playing) "Đang phát" else "Tạm dừng",
-                            color = Cyan, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { expanded = !expanded }) {
                         Icon(if (expanded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
-                            contentDescription = "Mở rộng trình phát", tint = Color.White)
+                            contentDescription = "Mở rộng trình phát", tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                     IconButton(onClick = { if (playing) player.pause() else player.play() }) {
                         Icon(if (playing) Icons.Default.PauseCircle else Icons.Default.PlayCircle,
-                            contentDescription = if (playing) "Tạm dừng" else "Phát", tint = Color.White, modifier = Modifier.size(30.dp))
+                            contentDescription = if (playing) "Tạm dừng" else "Phát", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(30.dp))
                     }
                     IconButton(onClick = { player.stop(); player.clearMediaItems(); label = ""; error = null }) {
-                        Icon(Icons.Default.Close, contentDescription = "Dừng nghe", tint = Color.White)
+                        Icon(Icons.Default.Close, contentDescription = "Dừng nghe", tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
                 if (expanded) {
                     Spacer(Modifier.height(7.dp))
-                    Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    Text(label, color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (duration > 0L && duration < 24L * 60L * 60L * 1000L) {
                         Slider(
@@ -1814,34 +1827,34 @@ private fun PlayerStrip(player: MediaController) {
                             modifier = Modifier.fillMaxWidth()
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(formatPlayerTime(position), color = Color.White.copy(alpha = .8f), fontSize = 11.sp)
-                            Text(formatPlayerTime(duration), color = Color.White.copy(alpha = .8f), fontSize = 11.sp)
+                            Text(formatPlayerTime(position), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .8f), fontSize = 11.sp)
+                            Text(formatPlayerTime(duration), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .8f), fontSize = 11.sp)
                         }
                     } else {
-                        Text("Luồng trực tiếp · không hỗ trợ tua", color = Color.White.copy(alpha = .7f), fontSize = 11.sp)
+                        Text("Luồng trực tiếp · không hỗ trợ tua", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .7f), fontSize = 11.sp)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { player.seekBack() }, enabled = duration > 0L) {
-                            Icon(Icons.Default.Replay10, null, tint = Color.White)
+                            Icon(Icons.Default.Replay10, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                         IconButton(onClick = { if (playing) player.pause() else player.play() }) {
                             Icon(if (playing) Icons.Default.PauseCircleFilled else Icons.Default.PlayCircleFilled,
-                                null, tint = Cyan, modifier = Modifier.size(42.dp))
+                                null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(42.dp))
                         }
                         IconButton(onClick = { player.seekForward() }, enabled = duration > 0L) {
-                            Icon(Icons.Default.Forward10, null, tint = Color.White)
+                            Icon(Icons.Default.Forward10, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                     }
-                    HorizontalDivider(color = Color.White.copy(alpha = .2f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .2f))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Bedtime, tint = Cyan, contentDescription = null)
+                        Icon(Icons.Default.Bedtime, tint = MaterialTheme.colorScheme.primary, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Hẹn giờ tắt", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text("Hẹn giờ tắt", color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                             Text(if (timerEnd > 0L) "Còn lại ${formatPlayerTime(remaining)}" else "Chưa đặt hẹn giờ",
-                                color = Cyan, fontSize = 11.sp)
+                                color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
                         }
-                        TextButton(onClick = { showTimer = true }) { Text("Đặt giờ", color = Cyan) }
+                        TextButton(onClick = { showTimer = true }) { Text("Đặt giờ", color = MaterialTheme.colorScheme.primary) }
                         if (timerEnd > 0L) {
                             TextButton(onClick = {
                                 timerEnd = 0L
@@ -1849,7 +1862,7 @@ private fun PlayerStrip(player: MediaController) {
                                 context.startService(Intent(context, AudioService::class.java).apply {
                                     action = AudioService.ACTION_CANCEL_SLEEP_TIMER
                                 })
-                            }) { Text("Hủy", color = Color.White) }
+                            }) { Text("Hủy", color = MaterialTheme.colorScheme.onPrimaryContainer) }
                         }
                     }
                 }

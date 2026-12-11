@@ -40,3 +40,11 @@ Build dùng JDK 17, Android SDK 36 và Gradle 8.13. APK debug phù hợp thử n
 Kotlin, Jetpack Compose Material 3, AndroidX Media3, OkHttp và AndroidX Core.
 
 **Lưu ý:** Ứng dụng độc lập, không tuyên bố là ứng dụng chính thức của VOV. Chỉ tải nội dung khi có quyền truy cập và lưu trữ phù hợp; ứng dụng không bypass DRM hoặc cơ chế xác thực.
+
+
+## Design system — Calm Premium
+
+- Light theme: Warm Ivory + Sage Green, nền ngà ấm, bề mặt trắng kem, chữ xanh than dịu và viền mảnh.
+- Dark theme: Forest Night, nền xanh rừng đậm thay cho đen/xanh navy gắt.
+- Trạng thái dùng màu ngữ nghĩa, độ tương phản được giữ rõ cho nội dung và thao tác.
+- Thẻ nội dung giảm bóng đổ, bo góc nhất quán; mini-player tự đồng bộ với theme sáng/tối.
