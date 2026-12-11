@@ -61,13 +61,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private val Cyan = Color(0xFF11C5DD)
-private val Deep = Color(0xFF0B1630)
-private val Royal = Color(0xFF157CF1)
-private val Pale = Color(0xFFE7F8FB)
-private val Background = Color(0xFFF5F8FC)
-private val TextDark = Color(0xFF192944)
-private val TextMuted = Color(0xFF69798C)
+private val Cyan = Color(0xFF57D6C5)
+private val Deep = Color(0xFF101B2D)
+private val Royal = Color(0xFF2868D8)
+private val Pale = Color(0xFFE9F5F2)
+private val Background = Color(0xFFF4F6FA)
+private val TextDark = Color(0xFF172338)
+private val TextMuted = Color(0xFF738096)
 
 class MainActivity : ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -188,9 +188,9 @@ private fun VovPlusApp(player: MediaController?) {
         primaryContainer = Color(0xFF17384A),
         onPrimaryContainer = Color(0xFFDDF7FC),
         secondary = Cyan,
-        background = Color(0xFF0D1522),
-        surface = Color(0xFF151F2E),
-        surfaceVariant = Color(0xFF202D3E),
+        background = Color(0xFF0B1220),
+        surface = Color(0xFF131E2E),
+        surfaceVariant = Color(0xFF1C2A3D),
         onSurface = Color(0xFFEAF1FC),
         onSurfaceVariant = Color(0xFFB0BDCC),
         onBackground = Color(0xFFEAF1FC)
@@ -200,9 +200,9 @@ private fun VovPlusApp(player: MediaController?) {
         primaryContainer = Color(0xFFE4EEFF),
         onPrimaryContainer = Deep,
         secondary = Cyan,
-        background = Color(0xFFF3F6FB),
+        background = Color(0xFFF4F6FA),
         surface = Color.White,
-        surfaceVariant = Color(0xFFEDF2F8),
+        surfaceVariant = Color(0xFFEBF0F6),
         onSurface = TextDark,
         onSurfaceVariant = TextMuted,
         onBackground = TextDark
