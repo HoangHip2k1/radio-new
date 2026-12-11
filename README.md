@@ -42,9 +42,9 @@ Kotlin, Jetpack Compose Material 3, AndroidX Media3, OkHttp và AndroidX Core.
 **Lưu ý:** Ứng dụng độc lập, không tuyên bố là ứng dụng chính thức của VOV. Chỉ tải nội dung khi có quyền truy cập và lưu trữ phù hợp; ứng dụng không bypass DRM hoặc cơ chế xác thực.
 
 
-## Design system — Calm Premium
+## Bảng màu giao diện
 
-- Light theme: Warm Ivory + Sage Green, nền ngà ấm, bề mặt trắng kem, chữ xanh than dịu và viền mảnh.
-- Dark theme: Forest Night, nền xanh rừng đậm thay cho đen/xanh navy gắt.
-- Trạng thái dùng màu ngữ nghĩa, độ tương phản được giữ rõ cho nội dung và thao tác.
-- Thẻ nội dung giảm bóng đổ, bo góc nhất quán; mini-player tự đồng bộ với theme sáng/tối.
+- Màu chủ đạo: xanh ngọc VOV (#167C80), điểm nhấn cyan (#72E1D1) và xanh navy (#102437).
+- Light theme: nền xanh xám rất nhạt, bề mặt trắng và chữ xanh than.
+- Dark theme: nền navy đậm, bề mặt xanh navy và chữ sáng.
+- Giữ nguyên bố cục, kích thước và các tinh chỉnh UX; chỉ khôi phục bảng màu.
