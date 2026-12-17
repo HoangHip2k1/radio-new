@@ -917,6 +917,7 @@ private fun DownloadsScreen(
     report: (String) -> Unit,
     active: Boolean
 ) {
+    val context = context
     var mediaDownloads by remember { mutableStateOf<List<Download>>(emptyList()) }
 
     DisposableEffect(Unit) {
@@ -957,14 +958,14 @@ private fun DownloadsScreen(
             SectionTitle("Nội dung offline", "Quản lý chương trình đã lưu từ VOV Media")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
-                    OfflineStore.pause(LocalContext.current)
+                    OfflineStore.pause(context)
                     report("Đã tạm dừng hàng đợi VOV Media")
                 }) {
                     Icon(Icons.Default.Pause, null, Modifier.size(17.dp))
                     Text("Tạm dừng")
                 }
                 OutlinedButton(onClick = {
-                    OfflineStore.resume(LocalContext.current)
+                    OfflineStore.resume(context)
                     report("Đã tiếp tục hàng đợi VOV Media")
                 }) {
                     Icon(Icons.Default.PlayArrow, null, Modifier.size(17.dp))
@@ -1018,12 +1019,12 @@ private fun DownloadsScreen(
                         Text(OfflineStore.title(download), fontWeight = FontWeight.Bold, maxLines = 2)
                         Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (completed) {
-                            val exportStatus = AudioExportState.status(LocalContext.current, download.request.id)
+                            val exportStatus = AudioExportState.status(context, download.request.id)
                             val exportLabel = when (exportStatus) {
                                 "queued" -> "Đang chờ xuất file M4A…"
                                 "exporting" -> "Đang tạo file M4A…"
                                 "done" -> "Đã lưu: Download/VOV Giao Thong+"
-                                "failed" -> "Xuất M4A lỗi: ${AudioExportState.error(LocalContext.current, download.request.id)}"
+                                "failed" -> "Xuất M4A lỗi: ${AudioExportState.error(context, download.request.id)}"
                                 else -> "Đang chờ xuất file M4A"
                             }
                             Text(exportLabel, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
@@ -1059,11 +1060,11 @@ private fun DownloadsScreen(
                         }) {
                             Icon(Icons.Default.PlayArrow, null); Text("Nghe offline")
                         }
-                        val exportedUri = AudioExportState.uri(LocalContext.current, download.request.id)
+                        val exportedUri = AudioExportState.uri(context, download.request.id)
                         if (exportedUri != null) {
                             TextButton(onClick = {
                                 try {
-                                    LocalContext.current.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW).apply {
                                         setDataAndType(exportedUri, "audio/mp4")
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     })
@@ -1073,9 +1074,9 @@ private fun DownloadsScreen(
                             }) {
                                 Icon(Icons.Default.FolderOpen, null); Text("Mở file")
                             }
-                        } else if (AudioExportState.status(LocalContext.current, download.request.id) !in setOf("queued", "exporting")) {
+                        } else if (AudioExportState.status(context, download.request.id) !in setOf("queued", "exporting")) {
                             TextButton(onClick = {
-                                AudioExportState.request(LocalContext.current, download, force = true)
+                                AudioExportState.request(context, download, force = true)
                                 report("Đã yêu cầu xuất file M4A")
                             }) {
                                 Icon(Icons.Default.SaveAlt, null); Text("Xuất M4A")
@@ -1085,7 +1086,7 @@ private fun DownloadsScreen(
                     if (download.state == Download.STATE_FAILED) {
                         TextButton(onClick = {
                             try {
-                                OfflineStore.enqueue(LocalContext.current, download.request.uri.toString(), OfflineStore.title(download))
+                                OfflineStore.enqueue(context, download.request.uri.toString(), OfflineStore.title(download))
                             } catch (error: Exception) {
                                 report(error.message ?: "Không thể tải lại")
                             }
@@ -1097,7 +1098,7 @@ private fun DownloadsScreen(
                     val activeDownload = download.state == Download.STATE_DOWNLOADING ||
                         download.state == Download.STATE_QUEUED || download.state == Download.STATE_RESTARTING
                     TextButton(onClick = {
-                        OfflineStore.remove(LocalContext.current, download.request.id)
+                        OfflineStore.remove(context, download.request.id)
                         report(if (activeDownload) "Đã hủy tác vụ tải" else "Đã yêu cầu xóa bản tải")
                     }) {
                         Icon(
