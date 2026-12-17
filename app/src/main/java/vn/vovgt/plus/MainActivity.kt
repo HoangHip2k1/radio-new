@@ -101,9 +101,7 @@ class MainActivity : ComponentActivity() {
 private enum class Tab(val label: String, val navLabel: String) {
     LIVE("Radio trực tiếp", "Radio"),
     SCHEDULE("Lịch phát", "Lịch"),
-    VOV("VOV", "VOV"),
     DOWNLOADS("Tải xuống", "Tải"),
-    JOURNAL("Nhật ký", ""),
     ACCOUNT("Tài khoản", ""),
     STORAGE("Kho tệp", ""),
     MORE("Khám phá", "Thêm")
@@ -207,16 +205,13 @@ private fun VovPlusApp(player: MediaController?) {
         outlineVariant = Color(0xFFDCE5E6)
     )
 
-    val navigationTabs = listOf(Tab.LIVE, Tab.SCHEDULE, Tab.VOV, Tab.DOWNLOADS, Tab.MORE)
-    val isMoreSection = selectedTab == Tab.MORE || selectedTab == Tab.JOURNAL ||
-        selectedTab == Tab.ACCOUNT || selectedTab == Tab.STORAGE
-    val showBack = selectedTab == Tab.JOURNAL || selectedTab == Tab.ACCOUNT || selectedTab == Tab.STORAGE
+    val navigationTabs = listOf(Tab.LIVE, Tab.SCHEDULE, Tab.DOWNLOADS, Tab.MORE)
+    val isMoreSection = selectedTab == Tab.MORE || selectedTab == Tab.ACCOUNT || selectedTab == Tab.STORAGE
+    val showBack = selectedTab == Tab.ACCOUNT || selectedTab == Tab.STORAGE
     val headerTitle = when (selectedTab) {
         Tab.LIVE -> "Radio trực tiếp"
         Tab.SCHEDULE -> "Lịch phát"
-        Tab.VOV -> "VOV nghe & xem lại"
         Tab.DOWNLOADS -> "Tải xuống"
-        Tab.JOURNAL -> "Nhật ký hoạt động"
         Tab.ACCOUNT -> "Tài khoản VOV Media"
         Tab.STORAGE -> "Kho tệp & sao lưu"
         Tab.MORE -> "Khám phá"
@@ -224,9 +219,7 @@ private fun VovPlusApp(player: MediaController?) {
     val headerCaption = when (selectedTab) {
         Tab.LIVE -> "ÂM THANH TRÊN MỌI HÀNH TRÌNH"
         Tab.SCHEDULE -> "LỊCH PHÁT & CHƯƠNG TRÌNH"
-        Tab.VOV -> "NỘI DUNG CHÍNH THỨC TỪ VOV"
         Tab.DOWNLOADS -> "NỘI DUNG ĐÃ LƯU OFFLINE"
-        Tab.JOURNAL -> "THEO DÕI HOẠT ĐỘNG"
         Tab.ACCOUNT -> "QUẢN LÝ PHIÊN TRUY CẬP"
         Tab.STORAGE -> "FILE, SAO LƯU & KHÔI PHỤC"
         Tab.MORE -> "TÀI KHOẢN & QUẢN LÝ ỨNG DỤNG"
@@ -314,7 +307,6 @@ private fun VovPlusApp(player: MediaController?) {
                                     val icon = when (tab) {
                                         Tab.LIVE -> Icons.Default.Podcasts
                                         Tab.SCHEDULE -> Icons.Default.EventNote
-                                        Tab.VOV -> Icons.Default.Public
                                         Tab.DOWNLOADS -> Icons.Default.Download
                                         Tab.MORE -> Icons.Default.GridView
                                         else -> Icons.Default.MoreHoriz
@@ -376,8 +368,6 @@ private fun VovPlusApp(player: MediaController?) {
                                     report = report,
                                     active = selectedTab == tab
                                 )
-                                Tab.JOURNAL -> JournalScreen(active = selectedTab == tab)
-                                Tab.VOV -> VovArchiveBrowserScreen(report = report, active = selectedTab == tab)
                                 Tab.ACCOUNT -> AccountScreen(
                                     active = selectedTab == tab,
                                     confirmed = confirmedSession,
@@ -400,7 +390,6 @@ private fun VovPlusApp(player: MediaController?) {
                                     report = report
                                 )
                                 Tab.MORE -> MoreScreen(
-                                    onJournal = { selectTab(Tab.JOURNAL) },
                                     onAccount = { selectTab(Tab.ACCOUNT) },
                                     onDataManagement = { selectTab(Tab.STORAGE) }
                                 )
@@ -420,7 +409,6 @@ private fun VovPlusApp(player: MediaController?) {
 
 @Composable
 private fun MoreScreen(
-    onJournal: () -> Unit,
     onAccount: () -> Unit,
     onDataManagement: () -> Unit
 ) {
@@ -503,24 +491,7 @@ private fun MoreScreen(
                 }
             }
         }
-        item {
-            GlassCard(modifier = Modifier.clickable(onClick = onJournal)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(16.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.History, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
-                    }
-                    Spacer(Modifier.width(13.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Nhật ký hoạt động", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text("Theo dõi lịch sử tải xuống và trạng thái tác vụ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    }
-                    Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
+
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -537,175 +508,6 @@ private fun MoreScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun VovArchiveBrowserScreen(report: (String) -> Unit, active: Boolean) {
-    val context = LocalContext.current
-    var detected by remember { mutableStateOf("") }
-    var mediaKind by remember { mutableStateOf("") }
-    var pageTitle by remember { mutableStateOf("VOV – Nghe và xem lại") }
-    var pageUrl by remember { mutableStateOf("https://vov.gov.vn/nghe-va-xem-lai") }
-    var progress by remember { mutableStateOf("") }
-    var webError by remember { mutableStateOf("") }
-
-    val webView = remember {
-        WebView(context).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.loadsImagesAutomatically = true
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    pageTitle = view?.title?.take(100)?.ifBlank { "VOV – Nghe và xem lại" }
-                        ?: "VOV – Nghe và xem lại"
-                    pageUrl = url ?: pageUrl
-                    webError = ""
-                }
-                override fun onReceivedError(
-                    view: WebView?, request: WebResourceRequest?, error: android.webkit.WebResourceError?
-                ) {
-                    if (request?.isForMainFrame == true) {
-                        webError = error?.description?.toString() ?: "Không tải được trang VOV."
-                    }
-                }
-                override fun shouldInterceptRequest(
-                    view: WebView?, request: WebResourceRequest?
-                ): android.webkit.WebResourceResponse? {
-                    val url = request?.url?.toString().orEmpty()
-                    val path = request?.url?.encodedPath?.lowercase().orEmpty()
-                    val kind = when {
-                        path.endsWith(".mp4") -> "MP4"
-                        path.endsWith(".m3u8") -> "M3U8"
-                        else -> ""
-                    }
-                    // Ignore .ts: these are commonly individual HLS chunks, not complete videos.
-                    if (url.startsWith("https://") && kind.isNotEmpty()) {
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
-                            detected = url
-                            mediaKind = kind
-                            progress = ""
-                        }
-                    }
-                    return super.shouldInterceptRequest(view, request)
-                }
-            }
-            loadUrl("https://vov.gov.vn/nghe-va-xem-lai")
-        }
-    }
-
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Column(
-            Modifier.fillMaxWidth().background(Deep).padding(horizontal = 16.dp, vertical = 14.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(42.dp).background(Cyan, RoundedCornerShape(13.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.Podcasts, contentDescription = null, tint = Deep)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("VOV NGHE & XEM LẠI", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Nguồn nội dung chính thức • Không cần đăng nhập", color = Color(0xFFB8D9E8), fontSize = 11.sp)
-                }
-                IconButton(onClick = {
-                    detected = ""; mediaKind = ""; progress = ""; webError = ""
-                    webView.reload()
-                }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Tải lại", tint = Color.White)
-                }
-            }
-        }
-
-        if (detected.isNotBlank()) {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(16.dp),
-                tonalElevation = 2.dp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)
-            ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.VideoLibrary, contentDescription = null, tint = Royal)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Đã tìm thấy nội dung có thể tải", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Surface(color = Pale, shape = RoundedCornerShape(8.dp)) {
-                            Text(mediaKind, color = Deep, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
-                        }
-                    }
-                    Text(pageTitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                    Button(
-                        onClick = {
-                            try {
-                                val intent = Intent(context, VovPublicDownloadService::class.java).apply {
-                                    action = VovPublicDownloadService.ACTION_ENQUEUE
-                                    putExtra(VovPublicDownloadService.EXTRA_URL, detected)
-                                    putExtra(VovPublicDownloadService.EXTRA_TITLE, pageTitle)
-                                    putExtra(VovPublicDownloadService.EXTRA_PAGE, pageUrl)
-                                }
-                                context.startService(intent)
-                                progress = "Đã xếp hàng tải nền. Bạn có thể chuyển sang tab khác; tiến trình hiển thị trên thông báo."
-                                report("Đã bắt đầu tải nội dung VOV ở chế độ nền.")
-                            } catch (e: Exception) {
-                                progress = e.message ?: "Không thể bắt đầu tải nền."
-                                report(progress)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Download, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Tải nền vào Download/VOV")
-                    }
-                    if (progress.isNotBlank()) {
-                        Text(progress, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text(
-                        "Không hiển thị TS riêng lẻ vì đó thường chỉ là một đoạn nhỏ của video HLS.",
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        } else {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)
-            ) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, contentDescription = null, tint = Royal)
-                    Spacer(Modifier.width(9.dp))
-                    Text(
-                        "Mở một chương trình và nhấn phát. Khi tìm thấy MP4 hoặc playlist M3U8 công khai, nút tải sẽ xuất hiện. Tải tiếp tục khi bạn chuyển tab.",
-                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        if (webError.isNotBlank()) {
-            Text("Không mở được trang VOV: $webError", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
-        }
-        AndroidView(
-            factory = { webView },
-            modifier = Modifier.weight(1f),
-            update = { view ->
-                if (active) {
-                    if (view.visibility != View.VISIBLE) {
-                        view.visibility = View.VISIBLE
-                        view.onResume()
-                    }
-                } else if (view.visibility != View.GONE) {
-                    // WebView may host a native video surface that can draw outside
-                    // a zero-sized Compose parent. Hide the actual Android view.
-                    view.onPause()
-                    view.visibility = View.GONE
-                }
-            }
-        )
     }
 }
 
@@ -1110,21 +912,27 @@ private fun LiveScreen(onListen: (String, String) -> Unit) {
 }
 
 @Composable
-private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String) -> Unit, active: Boolean) {
-    val context = LocalContext.current
+private fun DownloadsScreen(
+    onListen: (String, String) -> Unit,
+    report: (String) -> Unit,
+    active: Boolean
+) {
     var mediaDownloads by remember { mutableStateOf<List<Download>>(emptyList()) }
-    var publicTasks by remember { mutableStateOf(DownloadCenterStore.tasks(context)) }
-    var storage by remember { mutableStateOf(DownloadCenterStore.StorageSnapshot(0, 0L, 0L, 0L)) }
-    var lastQueueStartAttempt by remember { mutableStateOf(0L) }
-    var confirmCleanup by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val manager = OfflineStore.manager
         val listener = object : androidx.media3.exoplayer.offline.DownloadManager.Listener {
-            override fun onDownloadChanged(manager: androidx.media3.exoplayer.offline.DownloadManager, download: Download, finalException: Exception?) {
+            override fun onDownloadChanged(
+                manager: androidx.media3.exoplayer.offline.DownloadManager,
+                download: Download,
+                finalException: Exception?
+            ) {
                 mediaDownloads = OfflineStore.downloads()
             }
-            override fun onDownloadRemoved(manager: androidx.media3.exoplayer.offline.DownloadManager, download: Download) {
+            override fun onDownloadRemoved(
+                manager: androidx.media3.exoplayer.offline.DownloadManager,
+                download: Download
+            ) {
                 mediaDownloads = OfflineStore.downloads()
             }
         }
@@ -1134,215 +942,33 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
 
     LaunchedEffect(active) {
         if (!active) return@LaunchedEffect
-        storage = withContext(Dispatchers.IO) { DownloadCenterStore.storage(context) }
-        var lastStorageRefresh = System.currentTimeMillis()
-        val queued = DownloadCenterStore.tasks(context).any { it.status == "queued" }
-        if (queued) {
-            try {
-                context.startService(
-                    Intent(context, VovPublicDownloadService::class.java).setAction(VovPublicDownloadService.ACTION_PROCESS_QUEUE)
-                )
-            } catch (_: Exception) { }
-        }
         while (true) {
-            try {
-                mediaDownloads = OfflineStore.downloads()
-                val queueSnapshot = DownloadCenterStore.tasks(context)
-                publicTasks = queueSnapshot
-                val now = System.currentTimeMillis()
-                if (now - lastStorageRefresh >= 10_000L) {
-                    storage = withContext(Dispatchers.IO) { DownloadCenterStore.storage(context) }
-                    lastStorageRefresh = now
-                }
-                if (queueSnapshot.any { it.status == "queued" } &&
-                    queueSnapshot.none { it.status == "running" || it.status == "paused" } &&
-                    now - lastQueueStartAttempt > 5_000L
-                ) {
-                    lastQueueStartAttempt = now
-                    try {
-                        context.startService(
-                            Intent(context, VovPublicDownloadService::class.java)
-                                .setAction(VovPublicDownloadService.ACTION_PROCESS_QUEUE)
-                        )
-                    } catch (_: Exception) { }
-                }
-            } catch (_: Exception) { }
+            mediaDownloads = OfflineStore.downloads()
             delay(1000)
         }
     }
 
-    fun sendPublicAction(action: String, taskId: String? = null) {
-        val intent = Intent(context, VovPublicDownloadService::class.java).setAction(action)
-        if (taskId != null) intent.putExtra(VovPublicDownloadService.EXTRA_TASK_ID, taskId)
-        try {
-            // The activity is visible for these controls. The service promotes itself
-            // to foreground only when it actually has a runnable download to process.
-            context.startService(intent)
-        } catch (error: Exception) {
-            report(error.message ?: "Không thể điều khiển tác vụ tải")
-        }
-    }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         item {
-            SectionTitle("Quản lý tải xuống", "Hàng đợi, nội dung offline và dung lượng lưu trữ")
-            GlassCard {
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Storage, null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Dung lượng lưu trữ", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text("${storage.publicFileCount} file", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Text("Tệp đã tải công khai", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(formatDownloadBytes(storage.publicBytes), fontWeight = FontWeight.SemiBold)
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text("Cache offline", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(formatDownloadBytes(storage.cacheBytes), fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    Text("Bộ nhớ còn trống: ${formatDownloadBytes(storage.freeBytes)}", fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(
-                        onClick = { confirmCleanup = true },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.DeleteSweep, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(7.dp))
-                        Text("Xóa nội dung cũ hơn 30 ngày")
-                    }
-                }
-            }
-        }
-
-        item {
-            val waiting = publicTasks.count { it.status == "queued" }
-            val active = publicTasks.count { it.status == "running" || it.status == "paused" }
-            SectionTitle("Hàng đợi tải", "${active} đang xử lý · ${waiting} đang chờ")
-        }
-
-        if (publicTasks.isEmpty()) {
-            item {
-                GlassCard {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.CloudDownload, null, Modifier.size(42.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Hàng đợi VOV đang trống", fontWeight = FontWeight.Bold)
-                        Text("Thêm chương trình từ tab VOV để tải nhiều nội dung lần lượt.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-                    }
-                }
-            }
-        }
-
-        items(publicTasks.sortedWith(compareBy<DownloadCenterStore.PublicTask> {
-            when (it.status) {
-                "running" -> 0
-                "paused" -> 1
-                "queued" -> 2
-                "failed" -> 3
-                "completed" -> 4
-                else -> 5
-            }
-        }.thenBy { it.createdAt }), key = { it.id }) { task ->
-            val statusLabel = when (task.status) {
-                "queued" -> "Đang chờ"
-                "running" -> "Đang tải"
-                "paused" -> "Đã tạm dừng"
-                "completed" -> "Đã tải xong"
-                "failed" -> "Tải thất bại"
-                "cancelled" -> "Đã hủy"
-                else -> task.status
-            }
-            GlassCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        when (task.status) {
-                            "completed" -> Icons.Default.CheckCircle
-                            "failed" -> Icons.Default.ErrorOutline
-                            "paused" -> Icons.Default.PauseCircle
-                            else -> Icons.Default.Download
-                        },
-                        null,
-                        tint = when (task.status) {
-                            "completed" -> Color(0xFF15B78D)
-                            "failed" -> MaterialTheme.colorScheme.error
-                            else -> MaterialTheme.colorScheme.primary
-                        }
-                    )
-                    Spacer(Modifier.width(9.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(task.title, fontWeight = FontWeight.Bold, maxLines = 2)
-                        Text("VOV Nghe & xem lại · $statusLabel", fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (task.status == "running" && task.progress >= 0f) {
-                        Text("${(task.progress * 100).toInt()}%", fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                if (task.status == "running" || task.status == "paused") {
-                    if (task.progress >= 0f) {
-                        LinearProgressIndicator(
-                            progress = { task.progress.coerceAtMost(1f) },
-                            modifier = Modifier.fillMaxWidth().height(6.dp)
-                        )
-                    } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(6.dp))
-                    }
-                }
-                if (task.detail.isNotBlank()) {
-                    Text(task.detail, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    when (task.status) {
-                        "running" -> TextButton(onClick = { sendPublicAction(VovPublicDownloadService.ACTION_PAUSE) }) {
-                            Icon(Icons.Default.Pause, null); Text("Tạm dừng")
-                        }
-                        "paused" -> TextButton(onClick = { sendPublicAction(VovPublicDownloadService.ACTION_RESUME) }) {
-                            Icon(Icons.Default.PlayArrow, null); Text("Tiếp tục")
-                        }
-                        "failed", "cancelled" -> TextButton(onClick = { sendPublicAction(VovPublicDownloadService.ACTION_RETRY, task.id) }) {
-                            Icon(Icons.Default.Refresh, null); Text("Thử lại")
-                        }
-                        "completed" -> if (task.mediaUri.isNotBlank()) {
-                            TextButton(onClick = { onListen(task.mediaUri, task.title) }) {
-                                Icon(Icons.Default.PlayArrow, null); Text("Nghe offline")
-                            }
-                        }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (task.status != "running" && task.status != "paused") {
-                        TextButton(onClick = {
-                            if (task.status == "queued") sendPublicAction(VovPublicDownloadService.ACTION_CANCEL, task.id)
-                            else {
-                                DownloadCenterStore.removeTask(context, task.id)
-                                publicTasks = DownloadCenterStore.tasks(context)
-                            }
-                        }) {
-                            Icon(Icons.Default.DeleteOutline, null, Modifier.size(17.dp))
-                            Text(if (task.status == "queued") "Hủy" else "Xóa")
-                        }
-                    } else {
-                        TextButton(onClick = { sendPublicAction(VovPublicDownloadService.ACTION_CANCEL, task.id) }) {
-                            Icon(Icons.Default.Close, null, Modifier.size(17.dp)); Text("Hủy")
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            SectionTitle("VOV Media", "Tải HLS bằng Media3 · hỗ trợ nhiều tác vụ song song")
+            SectionTitle("Nội dung offline", "Quản lý chương trình đã lưu từ VOV Media")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { OfflineStore.pause(context); report("Đã tạm dừng hàng đợi VOV Media") }) {
-                    Icon(Icons.Default.Pause, null, Modifier.size(17.dp)); Text("Tạm dừng")
+                OutlinedButton(onClick = {
+                    OfflineStore.pause(LocalContext.current)
+                    report("Đã tạm dừng hàng đợi VOV Media")
+                }) {
+                    Icon(Icons.Default.Pause, null, Modifier.size(17.dp))
+                    Text("Tạm dừng")
                 }
-                OutlinedButton(onClick = { OfflineStore.resume(context); report("Đã tiếp tục hàng đợi VOV Media") }) {
-                    Icon(Icons.Default.PlayArrow, null, Modifier.size(17.dp)); Text("Tiếp tục")
+                OutlinedButton(onClick = {
+                    OfflineStore.resume(LocalContext.current)
+                    report("Đã tiếp tục hàng đợi VOV Media")
+                }) {
+                    Icon(Icons.Default.PlayArrow, null, Modifier.size(17.dp))
+                    Text("Tiếp tục")
                 }
             }
         }
@@ -1350,18 +976,27 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
         if (mediaDownloads.isEmpty()) {
             item {
                 GlassCard {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 22.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.CloudDownload, null, Modifier.size(42.dp),
+                            tint = MaterialTheme.colorScheme.primary)
                         Text("Chưa có nội dung VOV Media", fontWeight = FontWeight.Bold)
-                        Text("Chọn chương trình trong tab Lịch phát để lưu offline.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                        Text(
+                            "Chọn chương trình trong tab Lịch phát để lưu offline.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp
+                        )
                     }
                 }
             }
         }
 
-        items(mediaDownloads, key = { "media-${it.request.id}" }) { d ->
-            val completed = d.state == Download.STATE_COMPLETED
-            val label = when (d.state) {
+        items(mediaDownloads, key = { "media-${it.request.id}" }) { download ->
+            val completed = download.state == Download.STATE_COMPLETED
+            val label = when (download.state) {
                 Download.STATE_COMPLETED -> "Đã hoàn tất · nghe offline"
                 Download.STATE_DOWNLOADING -> "Đang tải"
                 Download.STATE_QUEUED -> "Đang chờ"
@@ -1373,238 +1008,108 @@ private fun DownloadsScreen(onListen: (String, String) -> Unit, report: (String)
             }
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (completed) Icons.Default.CheckCircle else Icons.Default.Download,
-                        null, tint = if (completed) Color(0xFF15B78D) else MaterialTheme.colorScheme.primary)
+                    Icon(
+                        if (completed) Icons.Default.CheckCircle else Icons.Default.Download,
+                        null,
+                        tint = if (completed) Color(0xFF15B78D) else MaterialTheme.colorScheme.primary
+                    )
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(OfflineStore.title(d), fontWeight = FontWeight.Bold, maxLines = 2)
+                        Text(OfflineStore.title(download), fontWeight = FontWeight.Bold, maxLines = 2)
                         Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (completed) {
-                            val exportStatus = AudioExportState.status(context, d.request.id)
+                            val exportStatus = AudioExportState.status(LocalContext.current, download.request.id)
                             val exportLabel = when (exportStatus) {
                                 "queued" -> "Đang chờ xuất file M4A…"
                                 "exporting" -> "Đang tạo file M4A…"
                                 "done" -> "Đã lưu: Download/VOV Giao Thong+"
-                                "failed" -> "Xuất M4A lỗi: ${AudioExportState.error(context, d.request.id)}"
+                                "failed" -> "Xuất M4A lỗi: ${AudioExportState.error(LocalContext.current, download.request.id)}"
                                 else -> "Đang chờ xuất file M4A"
                             }
                             Text(exportLabel, fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
                         }
                     }
-                    Text(if (completed) "100%" else if (d.percentDownloaded >= 0) "${d.percentDownloaded.toInt()}%" else "…",
-                        fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        if (completed) "100%" else if (download.percentDownloaded >= 0)
+                            "${download.percentDownloaded.toInt()}%" else "…",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
-                Spacer(Modifier.height(9.dp))
                 LinearProgressIndicator(
-                    progress = { if (completed) 1f else (d.percentDownloaded.coerceAtLeast(0f) / 100f).coerceIn(0f, 1f) },
+                    progress = {
+                        if (completed) 1f
+                        else (download.percentDownloaded.coerceAtLeast(0f) / 100f).coerceIn(0f, 1f)
+                    },
                     modifier = Modifier.fillMaxWidth().height(6.dp),
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
-                Spacer(Modifier.height(8.dp))
                 Text(
-                    if (completed) "${formatDownloadBytes(d.bytesDownloaded)} đã lưu · Hoàn tất"
-                    else if (d.contentLength > 0L) "${formatDownloadBytes(d.bytesDownloaded)} / ${formatDownloadBytes(d.contentLength)} · ${if (d.percentDownloaded >= 0) String.format("%.1f", d.percentDownloaded) + "%" else "Đang tính"}"
-                    else "${formatDownloadBytes(d.bytesDownloaded)} đã tải · ${if (d.percentDownloaded >= 0) String.format("%.1f", d.percentDownloaded) + "%" else "Đang tính"}",
-                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    if (completed) "${formatDownloadBytes(download.bytesDownloaded)} đã lưu · Hoàn tất"
+                    else if (download.contentLength > 0L)
+                        "${formatDownloadBytes(download.bytesDownloaded)} / ${formatDownloadBytes(download.contentLength)}"
+                    else "${formatDownloadBytes(download.bytesDownloaded)} đã tải",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (completed) {
-                        TextButton(onClick = { onListen(d.request.uri.toString(), OfflineStore.title(d)) }) {
+                        TextButton(onClick = {
+                            onListen(download.request.uri.toString(), OfflineStore.title(download))
+                        }) {
                             Icon(Icons.Default.PlayArrow, null); Text("Nghe offline")
                         }
-                        val exportedUri = AudioExportState.uri(context, d.request.id)
+                        val exportedUri = AudioExportState.uri(LocalContext.current, download.request.id)
                         if (exportedUri != null) {
                             TextButton(onClick = {
                                 try {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                    LocalContext.current.startActivity(Intent(Intent.ACTION_VIEW).apply {
                                         setDataAndType(exportedUri, "audio/mp4")
                                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                     })
-                                } catch (_: Exception) { report("Không tìm thấy ứng dụng mở file M4A") }
+                                } catch (_: Exception) {
+                                    report("Không tìm thấy ứng dụng mở file M4A")
+                                }
                             }) {
                                 Icon(Icons.Default.FolderOpen, null); Text("Mở file")
                             }
-                        } else if (AudioExportState.status(context, d.request.id) !in setOf("queued", "exporting")) {
+                        } else if (AudioExportState.status(LocalContext.current, download.request.id) !in setOf("queued", "exporting")) {
                             TextButton(onClick = {
-                                AudioExportState.request(context, d, force = true)
+                                AudioExportState.request(LocalContext.current, download, force = true)
                                 report("Đã yêu cầu xuất file M4A")
                             }) {
                                 Icon(Icons.Default.SaveAlt, null); Text("Xuất M4A")
                             }
                         }
                     }
-                    if (d.state == Download.STATE_FAILED) {
+                    if (download.state == Download.STATE_FAILED) {
                         TextButton(onClick = {
-                            try { OfflineStore.enqueue(context, d.request.uri.toString(), OfflineStore.title(d)) }
-                            catch (e: Exception) { report(e.message ?: "Không thể tải lại") }
-                        }) { Icon(Icons.Default.Refresh, null); Text("Thử lại") }
+                            try {
+                                OfflineStore.enqueue(LocalContext.current, download.request.uri.toString(), OfflineStore.title(download))
+                            } catch (error: Exception) {
+                                report(error.message ?: "Không thể tải lại")
+                            }
+                        }) {
+                            Icon(Icons.Default.Refresh, null); Text("Thử lại")
+                        }
                     }
                     Spacer(Modifier.weight(1f))
-                    val activeDownload = d.state == Download.STATE_DOWNLOADING ||
-                        d.state == Download.STATE_QUEUED || d.state == Download.STATE_RESTARTING
+                    val activeDownload = download.state == Download.STATE_DOWNLOADING ||
+                        download.state == Download.STATE_QUEUED || download.state == Download.STATE_RESTARTING
                     TextButton(onClick = {
-                        OfflineStore.remove(context, d.request.id)
+                        OfflineStore.remove(LocalContext.current, download.request.id)
                         report(if (activeDownload) "Đã hủy tác vụ tải" else "Đã yêu cầu xóa bản tải")
                     }) {
-                        Icon(if (activeDownload) Icons.Default.Close else Icons.Default.DeleteOutline, null, Modifier.size(18.dp))
+                        Icon(
+                            if (activeDownload) Icons.Default.Close else Icons.Default.DeleteOutline,
+                            null,
+                            Modifier.size(18.dp)
+                        )
                         Text(if (activeDownload) "Hủy" else "Xóa")
                     }
                 }
             }
         }
-        item {
-            Text(
-                "Nội dung đã tải được lưu riêng theo từng nguồn. HLS VOV Media phát từ bộ nhớ offline trong ứng dụng; MP4/TS công khai được lưu trong Download/VOV.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-
-    if (confirmCleanup) {
-        AlertDialog(
-            onDismissRequest = { confirmCleanup = false },
-            title = { Text("Dọn nội dung cũ?") },
-            text = { Text("Xóa các bản tải hoàn tất trong Download/VOV và VOV Media cũ hơn 30 ngày. Thao tác này không thể hoàn tác.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    val cutoff = System.currentTimeMillis() - 30L * 86_400_000L
-                    val oldMedia = mediaDownloads.filter {
-                        it.state == Download.STATE_COMPLETED && it.startTimeMs in 1 until cutoff
-                    }
-                    oldMedia.forEach { OfflineStore.remove(context, it.request.id) }
-                    val removedFiles = DownloadCenterStore.deleteOldFiles(context, 30)
-                    val oldTasks = publicTasks.filter {
-                        it.status == "completed" && it.updatedAt in 1 until cutoff
-                    }
-                    oldTasks.forEach { DownloadCenterStore.removeTask(context, it.id) }
-                    DownloadCenterStore.record(
-                        context, "Storage Manager", "Dọn dẹp bộ nhớ", "cleanup",
-                        "Đã xóa ${oldMedia.size + removedFiles} tệp/nội dung cũ hơn 30 ngày"
-                    )
-                    report("Đã yêu cầu dọn ${oldMedia.size + removedFiles} nội dung cũ hơn 30 ngày")
-                    confirmCleanup = false
-                }) { Text("Xóa nội dung cũ") }
-            },
-            dismissButton = { TextButton(onClick = { confirmCleanup = false }) { Text("Hủy") } }
-        )
-    }
-}
-
-@Composable
-private fun JournalScreen(active: Boolean) {
-    val context = LocalContext.current
-    var entries by remember { mutableStateOf(DownloadCenterStore.journal(context)) }
-    var filter by remember { mutableStateOf("all") }
-    var confirmClear by remember { mutableStateOf(false) }
-
-    LaunchedEffect(active) {
-        if (!active) return@LaunchedEffect
-        while (true) {
-            entries = DownloadCenterStore.journal(context)
-            delay(1200)
-        }
-    }
-
-    val visibleEntries = entries.filter {
-        filter == "all" ||
-            (filter == "media" && it.source == "VOV Media") ||
-            (filter == "public" && it.source == "VOV Nghe & xem lại")
-    }
-
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    SectionTitle("Nhật ký tải xuống", "Lưu chi tiết các sự kiện tải, tạm dừng, thử lại và hoàn tất")
-                }
-                IconButton(onClick = { confirmClear = true }, enabled = entries.isNotEmpty()) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = "Xóa nhật ký")
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                FilterChip(selected = filter == "all", onClick = { filter = "all" }, label = { Text("Tất cả") })
-                FilterChip(selected = filter == "media", onClick = { filter = "media" }, label = { Text("VOV Media") })
-                FilterChip(selected = filter == "public", onClick = { filter = "public" }, label = { Text("VOV công khai") })
-            }
-        }
-
-        if (visibleEntries.isEmpty()) {
-            item {
-                GlassCard {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.History, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Chưa có hoạt động nào", fontWeight = FontWeight.Bold)
-                        Text("Các sự kiện tải xuống sẽ được ghi lại tại đây.",
-                            fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-
-        items(visibleEntries, key = { it.id }) { entry ->
-            val actionLabel = when (entry.action) {
-                "queued" -> "Đã xếp hàng"
-                "started" -> "Bắt đầu tải"
-                "paused" -> "Tạm dừng"
-                "resumed" -> "Tiếp tục"
-                "completed" -> "Hoàn tất"
-                "failed" -> "Thất bại"
-                "cancelled" -> "Đã hủy"
-                "retry" -> "Thử tải lại"
-                "retrying" -> "Đang thử lại"
-                "removing" -> "Đang xóa"
-                "removed" -> "Đã xóa bản tải"
-                "cleanup" -> "Dọn dẹp bộ nhớ"
-                else -> entry.action
-            }
-            val tint = when (entry.action) {
-                "completed" -> MaterialTheme.colorScheme.primary
-                "failed" -> MaterialTheme.colorScheme.error
-                else -> MaterialTheme.colorScheme.primary
-            }
-            GlassCard {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(
-                        when (entry.action) {
-                            "completed" -> Icons.Default.CheckCircle
-                            "failed" -> Icons.Default.ErrorOutline
-                            "paused" -> Icons.Default.PauseCircle
-                            "cancelled", "removing" -> Icons.Default.DeleteOutline
-                            else -> Icons.Default.History
-                        },
-                        null, tint = tint, modifier = Modifier.padding(top = 2.dp)
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(entry.title, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                        Text("$actionLabel · ${entry.source}", fontSize = 11.sp, color = tint, fontWeight = FontWeight.Medium)
-                        Text(entry.detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss", java.util.Locale("vi", "VN"))
-                                .format(java.util.Date(entry.timestamp)),
-                            fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (confirmClear) {
-        AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text("Xóa toàn bộ nhật ký?") },
-            text = { Text("Thao tác này chỉ xóa lịch sử sự kiện, không xóa các file đã tải.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    DownloadCenterStore.clearJournal(context)
-                    entries = emptyList()
-                    confirmClear = false
-                }) { Text("Xóa nhật ký") }
-            },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Giữ lại") } }
-        )
     }
 }
 
