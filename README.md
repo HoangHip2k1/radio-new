@@ -4,10 +4,11 @@
 
 ## Trải nghiệm điều hướng
 
-Thanh điều hướng chính gồm 4 khu vực:
+Thanh điều hướng chính gồm 5 khu vực:
 
 - **Radio:** nghe trực tiếp 4 kênh theo khu vực.
 - **Lịch:** tra cứu lịch phát, chọn ngày/khu vực, nghe thử hoặc tải nội dung phát lại.
+- **VOV:** duyệt VOV Nghe & xem lại; nhận diện MP4/M3U8 công khai để tải nền.
 - **Tải:** theo dõi hàng đợi, nội dung offline, tiến độ và dung lượng.
 - **Thêm:** tài khoản VOV Media, kho tệp, sao lưu/khôi phục và nhật ký hoạt động.
 
@@ -16,9 +17,11 @@ Trình phát mini nằm cố định phía trên thanh điều hướng, hỗ tr
 ## Chức năng
 
 - 4 kênh radio trực tiếp: Hà Nội, TP.HCM, Mekong và Duyên Hải.
-- Tài khoản VOV Media và lưu chương trình phát lại offline.
 - Lịch phát theo khu vực/ngày, link phát lại, nghe thử và tải xuống.
+- Trình duyệt VOV Nghe & xem lại, nhận diện nội dung MP4/M3U8 và tải nền.
+- Hàng đợi tải công khai: tiến độ, tạm dừng, tiếp tục, hủy và thử lại.
 - VOV Media offline bằng Media3; nghe offline và xuất M4A.
+- Nhật ký sự kiện tải xuống và quản lý dung lượng.
 - Kho tệp: mở, chia sẻ, xóa, xuất backup ZIP và khôi phục dữ liệu.
 - Đăng nhập VOV Media trong WebView, quản lý cookie phiên.
 - Phát nền, điều khiển media, hẹn giờ tắt và chế độ sáng/tối.
