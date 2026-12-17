@@ -14,9 +14,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.content.Intent
-import android.app.DownloadManager
-import android.os.Environment
-import android.webkit.WebChromeClient
 import android.view.View
 import android.net.Uri
 import androidx.activity.ComponentActivity
