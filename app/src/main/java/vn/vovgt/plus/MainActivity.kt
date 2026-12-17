@@ -917,7 +917,7 @@ private fun DownloadsScreen(
     report: (String) -> Unit,
     active: Boolean
 ) {
-    val context = context
+    val context = LocalContext.current
     var mediaDownloads by remember { mutableStateOf<List<Download>>(emptyList()) }
 
     DisposableEffect(Unit) {
